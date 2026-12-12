@@ -1239,6 +1239,21 @@ window.app = (function () {
     document.getElementById(id).classList.remove("open");
   }
 
+  function openVideoModal() {
+    openModal("videoModal");
+    const v = document.getElementById("demoVideoPlayer");
+    if (v) {
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    }
+  }
+
+  function closeVideoModal() {
+    const v = document.getElementById("demoVideoPlayer");
+    if (v) v.pause();
+    closeModal("videoModal");
+  }
+
   function openEvidenceModal(editId) {
     const ev = editId ? state.evidences.find((e) => e.id === editId) : null;
     document.getElementById("evModalTitle").textContent = ev ? `补充 / 编辑证据 ${ev.id}` : "新增证据记录";
@@ -1663,6 +1678,8 @@ window.app = (function () {
     openLlmModal,
     saveLlmSettings,
     closeModal,
+    openVideoModal,
+    closeVideoModal,
     loadPaperDemo,
     resetWorkbench,
     toggleAutoTour,

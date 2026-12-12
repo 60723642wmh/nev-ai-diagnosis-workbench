@@ -38,6 +38,9 @@
       </nav>
 
       <div class="topbar-tools">
+        <button class="btn btn-primary btn-sm" type="button" onclick="app.openVideoModal()" title="观看带语音解说的 1 分钟高清功能演示视频">
+          观看配音演示视频
+        </button>
         <button id="btnAutoTour" class="btn btn-teal btn-sm" type="button" onclick="app.toggleAutoTour()" title="自动按顺序播放全部模块功能导览">
           自动演示导览
         </button>
@@ -720,6 +723,29 @@
       <div class="modal-foot">
         <button class="btn btn-sm" type="button" onclick="app.closeModal('llmModal')">取消</button>
         <button class="btn btn-primary btn-sm" type="button" onclick="app.saveLlmSettings()">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 演示视频播放弹窗 -->
+  <div id="videoModal" class="modal-mask">
+    <div class="modal-box" style="width:920px;">
+      <div class="modal-head">
+        <h3>新能源汽车 AI 辅助故障诊断学习工作台 · 配音功能演示</h3>
+        <button class="btn btn-sm" type="button" onclick="app.closeVideoModal()">×</button>
+      </div>
+      <div class="modal-body" style="padding:12px 16px;background:#0F172A;">
+        <video id="demoVideoPlayer" controls preload="metadata" style="width:100%;max-height:70vh;border-radius:8px;background:#000;display:block;">
+          <source src="media/demo.mp4" type="video/mp4" />
+          当前浏览器不支持 HTML5 视频播放，请直接打开 media/demo.mp4 查看。
+        </video>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <span style="font-size:12px;color:var(--text-muted);">含中文语音解说与字幕，可自由拖动进度条或全屏播放</span>
+        <div style="display:flex;gap:8px;">
+          <a class="btn btn-sm" href="media/demo.mp4" download="新能源汽车AI辅助故障诊断工作台_演示视频.mp4" style="text-decoration:none;">下载视频 (.mp4)</a>
+          <button class="btn btn-primary btn-sm" type="button" onclick="app.closeVideoModal()">关闭并体验工作台</button>
+        </div>
       </div>
     </div>
   </div>
