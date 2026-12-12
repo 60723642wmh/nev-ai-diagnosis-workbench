@@ -71,19 +71,19 @@ button {
 .topbar-row1 {
   max-width: 1380px;
   margin: 0 auto;
-  padding: 0 22px;
-  height: 58px;
+  padding: 6px 20px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 
 .brand-area {
   display: flex;
   align-items: center;
-  gap: 11px;
-  min-width: 0;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .brand-icon {
@@ -102,14 +102,15 @@ button {
 .brand-text {
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 .brand-title {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--navy);
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
 }
 
 .brand-sub {
@@ -132,11 +133,11 @@ button {
   color: var(--text-sub);
   font-size: 13px;
   font-weight: 600;
-  padding: 6px 14px;
+  padding: 6px 11px;
   border-radius: 7px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: all 0.16s ease;
   white-space: nowrap;
 }
@@ -168,7 +169,7 @@ button {
 .topbar-tools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -1941,6 +1942,43 @@ button {
 }
 
 /* ================= RESPONSIVE ================= */
+@media (max-width: 1420px) {
+  .topbar-row1 {
+    padding: 6px 14px;
+    gap: 10px;
+  }
+  .brand-title {
+    font-size: 13.5px;
+    white-space: normal;
+    max-width: 132px;
+    line-height: 1.28;
+  }
+  .nav-tab {
+    font-size: 12.5px;
+    padding: 5px 9px;
+  }
+  .topbar-tools .btn-sm {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 1140px) {
+  .topbar-row1 {
+    flex-wrap: wrap;
+    padding: 8px 14px;
+  }
+  .brand-title {
+    max-width: none;
+    white-space: nowrap;
+  }
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+}
+
 @media (max-width: 1080px) {
   .m1-grid, .m2-grid, .m3-grid, .stats-grid-2 {
     grid-template-columns: 1fr;
