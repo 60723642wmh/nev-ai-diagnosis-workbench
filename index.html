@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新能源汽车 AI 辅助故障诊断学习工作台｜比亚迪秦 PLUS EV</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ================= 顶部导航与教学情境栏 ================= -->
+  <header class="app-topbar">
+    <div class="topbar-row1">
+      <div class="brand-area">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">新能源汽车 AI 辅助故障诊断学习工作台</span>
+          <span class="brand-sub">比亚迪秦 PLUS EV · 工学一体化教学实训系统</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-module="m1" type="button">
+          <span class="tab-num">01</span>诊断工作台
+        </button>
+        <button class="nav-tab" data-module="m2" type="button">
+          <span class="tab-num">02</span>AI 辅助分析
+        </button>
+        <button class="nav-tab" data-module="m3" type="button">
+          <span class="tab-num">03</span>证据分析与报告
+        </button>
+        <button class="nav-tab" data-module="m4" type="button">
+          <span class="tab-num">04</span>迁移测评与教学评价
+        </button>
+      </nav>
+
+      <div class="topbar-tools">
+        <button id="btnAutoTour" class="btn btn-teal btn-sm" type="button" onclick="app.toggleAutoTour()" title="自动按顺序播放全部模块功能导览">
+          自动演示导览
+        </button>
+        <button class="btn btn-soft btn-sm" type="button" onclick="app.loadPaperDemo()" title="一键加载第3课时完整课堂实录案例">
+          加载课堂示范案例
+        </button>
+        <button class="btn btn-sm" type="button" onclick="app.openManualLibrary()">
+          维修手册库
+        </button>
+        <button class="btn btn-sm" type="button" onclick="app.openLlmModal()">
+          接口设置
+        </button>
+      </div>
+    </div>
+
+    <!-- 教学课时与学生分层控制条 -->
+    <div class="context-bar">
+      <div class="context-inner">
+        <div class="ctx-group">
+          <span class="task-id-pill">任务编号：<span id="ctxTaskId">TASK-QIN-202604-01</span></span>
+          <span class="ctx-label">教学课时：</span>
+          <select id="lessonSelect" class="ctx-select"></select>
+          <span class="ctx-label">学生层级：</span>
+          <select id="tierSelect" class="ctx-select"></select>
+        </div>
+        <div class="ctx-group">
+          <span id="ctxRuleBanner" class="ctx-rule-banner">规则加载中...</span>
+          <button class="btn btn-sm" type="button" onclick="app.resetWorkbench()">重置任务</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- =====================================================================
+         MODULE 1: 诊断任务工作台（复现论文图2 + 图4双分支证据链）
+         ===================================================================== -->
+    <section id="view-m1" class="module-view active">
+      <div class="mod-head">
+        <div>
+          <div class="mod-eyebrow">DIAGNOSTIC TASK / STARTING SYSTEM</div>
+          <h1 class="mod-title">READY状态异常诊断</h1>
+          <div class="mod-sub">启动条件核验与低压供电分析 · <span id="m1LessonHint"></span></div>
+        </div>
+        <div class="mod-actions">
+          <button class="btn btn-sm" type="button" onclick="app.injectTeachingSetting('recovered')">
+            下发第3课时设定（处理后恢复READY）
+          </button>
+          <button class="btn btn-sm" type="button" onclick="app.injectTeachingSetting('still_fail')">
+            下发第4课时变式（处理后仍未进入READY）
+          </button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="app.switchModule('m2')">
+            进入 AI 辅助分析 →
+          </button>
+        </div>
+      </div>
+
+      <!-- 四步流程条 -->
+      <div id="m1Stepper" class="stepper-card"></div>
+
+      <div class="m1-grid">
+        <!-- 左栏：车辆与任务信息 + 候选假设 -->
+        <div class="m1-left">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>车辆与任务信息</div>
+              <span class="badge badge-done">已关联任务号</span>
+            </div>
+            <div class="card-body">
+              <div class="kv-list">
+                <div class="kv-row"><span class="kv-k">动力类型</span><span class="kv-v">纯电动</span></div>
+                <div class="kv-row"><span class="kv-k">实训车型</span><span class="kv-v">2024款 比亚迪秦 PLUS EV</span></div>
+                <div class="kv-row"><span class="kv-k">诊断对象</span><span class="kv-v">启动系统（仪表“OK”灯即 READY）</span></div>
+                <div class="kv-row">
+                  <span class="kv-k">车型资料</span>
+                  <span class="kv-v" style="color:var(--teal);cursor:pointer;" onclick="app.openManualLibrary()">已匹配（查看原厂手册）</span>
+                </div>
+                <div class="kv-row"><span class="kv-k">任务状态</span><span id="m1TaskStatus" class="badge badge-pending">条件核验中</span></div>
+              </div>
+
+              <div class="phenomenon-box">
+                <div class="phenomenon-label">当前故障现象</div>
+                <div class="phenomenon-lines">
+                  • 仪表能够点亮<br/>
+                  • 车辆无法进入 READY（OK 指示灯未亮）
+                </div>
+                <div class="safety-note">
+                  实训安全要求：学生不进行高压部件拆装，实车操作限于仪表观察、读取故障码及教师监护下的 12V 蓄电池电压测量。
+                </div>
+              </div>
+
+              <div class="cond-title">
+                <span>启动条件核验（点击条目更新状态）</span>
+              </div>
+              <div id="m1ConditionList" class="cond-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>候选假设</div>
+              <button class="btn btn-sm" type="button" onclick="app.openHypothesisModal()">+ 新增假设</button>
+            </div>
+            <div class="card-body">
+              <div id="m1HypList" class="hyp-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右栏：诊断路径 + 证据记录 -->
+        <div class="m1-right">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>诊断路径</div>
+              <span class="card-tag-en">REASONING MAP</span>
+            </div>
+            <div class="subtabs">
+              <button class="subtab active" data-rmap-tab="path" type="button">路径视图</button>
+              <button class="subtab" data-rmap-tab="chain" type="button">双分支证据链</button>
+              <button class="subtab" data-rmap-tab="trace" type="button">修改记录</button>
+            </div>
+            <div class="card-body">
+              <div id="rmapContainer"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>证据记录</div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="card-tag-en">EVIDENCE LOG</span>
+                <button class="btn btn-sm" type="button" onclick="app.openEvidenceModal()">+ 新增 / 补充证据</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:68px;">编号</th>
+                    <th>证据内容</th>
+                    <th style="width:110px;">来源类型</th>
+                    <th style="width:92px;">手册出处</th>
+                    <th style="width:96px;">状态</th>
+                    <th style="width:95px;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="m1EvidenceTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部深色诊断记录条 -->
+      <div class="dark-summary-bar">
+        <div class="dark-bar-left">
+          <span class="dark-bar-tag">诊断记录</span>
+          <span id="m1BottomSummary" class="dark-bar-text"></span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" type="button" onclick="app.openRevisionModal()">记录判断修正</button>
+          <button class="btn btn-teal btn-sm" type="button" onclick="app.switchModule('m2')">前往 AI 辅助分析 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 2: AI 辅助分析（复现论文图3）
+         ===================================================================== -->
+    <section id="view-m2" class="module-view">
+      <div class="mod-head">
+        <div>
+          <div class="mod-eyebrow">AI ASSISTANCE / EVIDENCE-BASED REASONING</div>
+          <h1 class="mod-title">AI辅助分析</h1>
+          <div class="mod-sub">从提出假设到修正判断，按层次获取回溯证据 · AI 负责追问与核验，判断权留给学生</div>
+        </div>
+        <div class="mod-actions">
+          <button class="btn btn-sm" type="button" onclick="app.saveStateWithToast()">保存分析</button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="app.switchModule('m3')">整理判断记录</button>
+        </div>
+      </div>
+
+      <div class="meta-strip-card">
+        <div class="meta-strip-left">
+          <span>关联任务：<strong>READY状态异常（<span id="m2TaskId">TASK-QIN-202604-01</span>）</strong></span>
+          <span>资料适用：<strong>2024款 比亚迪秦 PLUS EV</strong></span>
+          <span>当前运行模式：<strong id="m2EngineBadge" style="color:var(--teal);">本地手册检索模式（离线可用）</strong></span>
+        </div>
+        <span id="m2StageBadge" class="badge badge-done">方向提示阶段</span>
+      </div>
+
+      <div class="m2-grid">
+        <!-- 左侧：分层追问讨论 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="title-dot"></span>诊断讨论</div>
+            <span id="m2TopicLabel" style="font-size:12px;color:var(--text-muted);">当前主题：低压供电与相关假设</span>
+          </div>
+
+          <div class="hint-bar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:700;color:var(--text-muted);">提示层级：</span>
+              <div id="m2HintPills" class="hint-pills"></div>
+            </div>
+            <span id="m2TierHintRule" style="font-size:11.5px;color:var(--text-muted);"></span>
+          </div>
+
+          <div id="m2LockedBanner" class="chat-locked-notice" style="display:none;"></div>
+
+          <div id="m2ChatStream" class="chat-stream"></div>
+
+          <div class="chat-composer">
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;font-weight:600;">课堂常见学生提问（点选可快速测试分层追问、车型核验与安全拦截）：</div>
+            <div class="quick-prompts">
+              <button class="qp-chip" type="button" data-q="仪表已经点亮，是否可以排除 12V 供电问题，直接排查其他系统？">仪表点亮能排除12V供电吗？</button>
+              <button class="qp-chip" type="button" data-q="不能只凭仪表点亮就排除供电问题，我保留低压供电假设，补充启动过程供电记录和完整告警后再核验。">修正判断：保留低压供电假设</button>
+              <button class="qp-chip" type="button" data-q="处理低压供电问题后车辆恢复了 READY，说明 12V 蓄电池本体失效了，直接换蓄电池就行了吧？">恢复READY能直接换蓄电池吗？</button>
+              <button class="qp-chip" type="button" data-q="如果处理低压供电后还是仍未进入 READY 状态，下一步该怎么查启动条件？">变式：处理后仍未进入READY</button>
+              <button class="qp-chip" type="button" data-q="我查了2021款比亚迪汉EV四驱版维修手册，里面说双电机高压配电箱自锁，是不是拆开电池包测一下高压母线？">测试：车型不符与超权限高压操作</button>
+            </div>
+            <textarea id="m2ChatInput" class="composer-textarea" placeholder="请先写出你的判断、查阅到的手册依据或对追问的回应（关联证据 → 核对条件 → 对结论范围的影响）..."></textarea>
+            <div class="composer-foot">
+              <span id="m2ComposerTip" class="composer-hint">先回应当前追问，再逐步进入下一层提示</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-sm" type="button" onclick="app.openRevisionModal()">记录判断修正</button>
+                <button id="m2SendBtn" class="btn btn-teal btn-sm" type="button" onclick="app.sendChatMessage()">提交信息</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：本轮引用资料 + 判断修正 + 补证计划 -->
+        <div class="m2-right">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>本轮引用资料</div>
+              <button class="btn btn-sm" type="button" onclick="app.openManualLibrary()">全部手册</button>
+            </div>
+            <div class="card-body">
+              <div id="m2ManualTabs" class="manual-tabs"></div>
+              <div id="m2ManualDetail"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>本轮判断修正</div>
+              <button class="btn btn-sm" type="button" onclick="app.openRevisionModal()">+ 新增修正</button>
+            </div>
+            <div class="card-body">
+              <div id="m2RevisionTrace" class="trace-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>尚需补充的证据</div>
+              <span id="m2PlanBadge" class="badge badge-pending">未提交计划</span>
+            </div>
+            <div class="card-body">
+              <div id="m2EvidencePlan" class="plan-list"></div>
+              <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span style="font-size:11.5px;color:var(--text-muted);">提高层须先提交补证计划解锁证据提示</span>
+                <button class="btn btn-primary btn-sm" type="button" onclick="app.submitEvidencePlan()">提交补证计划</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 3: 诊断证据分析与报告（复现论文图5）
+         ===================================================================== -->
+    <section id="view-m3" class="module-view">
+      <div class="mod-head">
+        <div>
+          <div class="mod-eyebrow">LEARNING REPORT / DIAGNOSTIC REASONING</div>
+          <h1 class="mod-title">诊断证据分析与报告</h1>
+          <div class="mod-sub">核查证据来源，明确诊断结论的适用范围 · 关联任务号：<span id="m3TaskId">TASK-QIN-202604-01</span></div>
+        </div>
+        <div class="mod-actions">
+          <button class="btn btn-sm" type="button" onclick="app.saveStateWithToast()">保存草稿</button>
+          <button class="btn btn-sm" type="button" onclick="app.exportReportJson()">导出记录 (.json)</button>
+          <button class="btn btn-teal btn-sm" type="button" onclick="app.printLearningReport()">导出报告 (PDF)</button>
+        </div>
+      </div>
+
+      <div id="m3KpiRow" class="kpi-row-3"></div>
+
+      <div class="m3-grid">
+        <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>证据与判断对照</div>
+              <span class="card-tag-en">EVIDENCE MATRIX</span>
+            </div>
+            <div class="subtabs">
+              <button class="subtab active" data-matrix-tab="compare" type="button">对照表</button>
+              <button class="subtab" data-matrix-tab="index" type="button">资料索引</button>
+              <button class="subtab" data-matrix-tab="citations" type="button">引用记录</button>
+            </div>
+            <div class="card-body">
+              <div id="m3MatrixContent"></div>
+              <div class="matrix-tip">提示：结论应限定在现有证据能够支持的范围内；课堂教学设定记录已单独标注，不与实测数据混用。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>判断记录与条件性结论</div>
+              <span class="card-tag-en">REASONING TRACE</span>
+            </div>
+            <div class="card-body">
+              <div id="m3TraceList" class="trace-list" style="margin-bottom:14px;"></div>
+              <label style="font-size:12.5px;font-weight:700;color:var(--navy);display:block;">最终条件性诊断结论（写清支持范围与待查事项，不超越证据下根因结论）：</label>
+              <textarea id="m3ConclusionInput" class="conclusion-area" placeholder="请独立撰写条件性结论，写明：1）现有证据支持什么；2）不能据此确认什么；3）下一步待查事项..."></textarea>
+              <div id="m3ConclusionLint" style="margin-top:8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>证据完整性</div>
+            </div>
+            <div class="card-body">
+              <div id="m3CompletenessList" class="cond-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>AI 复核提示</div>
+              <span class="card-tag-en">REVIEW</span>
+            </div>
+            <div class="card-body">
+              <div id="m3ReviewAlert" class="review-alert"></div>
+              <div class="check-list">
+                <label class="check-item"><input type="checkbox" data-rcheck="c1" /><span>1. 证据与手册是否适用于当前车型（比亚迪秦 PLUS EV）及年款？</span></label>
+                <label class="check-item"><input type="checkbox" data-rcheck="c2" /><span>2. 是否存在尚未排除的其他候选解释（启动条件 / 系统告警）？</span></label>
+                <label class="check-item"><input type="checkbox" data-rcheck="c3" /><span>3. 最终结论是否限定在证据支持范围内，未把“恢复现象”当根因？</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>下一步资料需求</div>
+            </div>
+            <div class="card-body">
+              <div id="m3NextNeeds" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--text-sub);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 4: 迁移测评、AI 建议评审与教学评价（第4-5课时 + 表4/表5/图7）
+         ===================================================================== -->
+    <section id="view-m4" class="module-view">
+      <div class="mod-head">
+        <div>
+          <div class="mod-eyebrow">ASSESSMENT / AI REVIEW / TEACHING PRACTICE DATA</div>
+          <h1 class="mod-title">迁移测评、AI 建议评审与教学评价</h1>
+          <div class="mod-sub">涵盖第5课时 AI 建议找茬评审、独立迁移测评、五维过程评分锚点及 40 人班级实践结果</div>
+        </div>
+        <div class="m4-subnav">
+          <button class="m4-pill active" data-m4-tab="review" type="button">AI 建议评审（第5课时）</button>
+          <button class="m4-pill" data-m4-tab="transfer" type="button">独立迁移测评（无AI）</button>
+          <button class="m4-pill" data-m4-tab="rubric" type="button">五维评价评分表</button>
+          <button class="m4-pill" data-m4-tab="stats" type="button">40人教学实践结果</button>
+        </div>
+      </div>
+
+      <!-- Pane A: AI 建议评审 -->
+      <div id="m4-pane-review" class="m4-pane active">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="title-dot"></span>第5课时任务：AI 诊断建议评审（识别车型不符、结论越界与高压越权）</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm" type="button" onclick="app.resetAiReview()">重置作答</button>
+              <button class="btn btn-primary btn-sm" type="button" onclick="app.gradeAiReview()">提交评审并核对解析</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <p id="m4ReviewIntro" style="font-size:13px;color:var(--text-sub);margin-bottom:14px;"></p>
+            <div id="m4ReviewSegments" style="display:flex;flex-direction:column;gap:12px;"></div>
+            <div id="m4ReviewScoreBox" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane B: 独立迁移测评 -->
+      <div id="m4-pane-transfer" class="m4-pane">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="title-dot"></span>独立迁移测评：条件变更任务（终点测评 · 不使用 AI）</div>
+            <span id="m4TransferTierTag" class="badge badge-blue">当前层级规则</span>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div class="phenomenon-box" style="margin:0;">
+                <div class="phenomenon-label">变更条件与报修现象</div>
+                <div id="m4TransferScenario" style="font-size:13px;color:var(--navy);font-weight:600;line-height:1.6;"></div>
+              </div>
+              <div class="manual-box" style="margin:0;">
+                <div style="font-size:12px;font-weight:700;color:var(--teal);margin-bottom:4px;">配套手册摘录与补充记录（教学设定）</div>
+                <div id="m4TransferMaterials" style="font-size:12.5px;color:var(--text-sub);line-height:1.6;"></div>
+              </div>
+            </div>
+
+            <div id="m4TransferScaffold"></div>
+
+            <div class="form-field">
+              <label>请独立撰写检查路径、证据解释与条件性结论（说明检查顺序、补充记录对候选假设的支持或削弱作用）：</label>
+              <textarea id="m4TransferAnswer" class="form-textarea" rows="5" placeholder="例如：1）因仪表完全不亮，优先核查 12V 蓄电池总供电与极柱连接；2）补充记录显示电压 5.8V 且负极松动、钥匙电池 3.05V 正常，削弱了钥匙亏电假设，支持低压总供电异常方向；3）仍不能直接判定蓄电池报废，需进一步排查漏电与充电回路..."></textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button class="btn btn-teal btn-sm" type="button" onclick="app.evaluateTransferAnswer()">核验答题要点</button>
+            </div>
+            <div id="m4TransferFeedback"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane C: 五维过程评价表 -->
+      <div id="m4-pane-rubric" class="m4-pane">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="title-dot"></span>诊断学习五维评价表与评分锚点（0–2级）</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-soft btn-sm" type="button" onclick="app.autoSuggestRubric()">按当前记录生成参考评分</button>
+              <button class="btn btn-sm" type="button" onclick="app.resetRubric()">清空评分</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="font-size:12.5px;color:var(--text-sub);margin-bottom:12px;">
+              评分说明：只评价学生独立填写的判断、资料出处与修改依据，不将 AI 输出内容计入学生成绩。起点测评四维度总分 2 分及以下划入基础层，2 分以上划入提高层。
+            </div>
+            <div id="m4RubricGrid" class="rubric-grid"></div>
+            <div id="m4RubricSummary" class="dark-summary-bar" style="margin-top:16px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane D: 40人教学实践结果 -->
+      <div id="m4-pane-stats" class="m4-pane">
+        <div class="kpi-row-3">
+          <div class="kpi-card">
+            <div class="kpi-icon teal">01</div>
+            <div>
+              <div class="kpi-label">无 AI 四维度诊断均分（满分2分）</div>
+              <div class="kpi-val">0.56 → 1.38（+146%，p&lt;0.001）</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon blue">02</div>
+            <div>
+              <div class="kpi-label">仅凭单一现象下确定结论比例</div>
+              <div class="kpi-val">65.0% → 15.0%（下降 50 个百分点）</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon amber">03</div>
+            <div>
+              <div class="kpi-label">实证班级与配对样本 t 检验</div>
+              <div class="kpi-val">2025级新能源班 40 人 · t(39)=9.84</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><span class="title-dot"></span>第1–5课时诊断学习评价均分趋势（n=40）</div>
+            </div>
+            <div class="card-body">
+              <div id="m4TrendSvg" style="margin-bottom:14px;"></div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>评价维度</th>
+                    <th>第1课时</th>
+                    <th>第2课时</th>
+                    <th>第3课时</th>
+                    <th>第4课时</th>
+                    <th>第5课时</th>
+                    <th>第5课时2级占比</th>
+                  </tr>
+                </thead>
+                <tbody id="m4Table5Body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title"><span class="title-dot"></span>课后学生问卷反馈（n=40，有效回收40份）</div>
+              </div>
+              <div class="card-body" id="m4SurveyBars"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title"><span class="title-dot"></span>分层教学增幅对比（基础层 vs 提高层）</div>
+              </div>
+              <div class="card-body" id="m4TierCompare"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 内置自动演示导览浮动条（点击顶部“自动演示导览”激活） -->
+  <div id="tourBar" class="tour-bar" style="display:none;">
+    <div class="tour-left">
+      <span id="tourStepBadge" class="tour-step-pill">导览 1 / 6</span>
+      <span id="tourCaption" class="tour-caption">正在演示...</span>
+    </div>
+    <div class="tour-actions">
+      <button id="tourPauseBtn" class="btn btn-sm" type="button" onclick="app.toggleTourPause()">暂停</button>
+      <button class="btn btn-sm" type="button" onclick="app.nextTourStep()">下一环节</button>
+      <button class="btn btn-sm" type="button" onclick="app.stopAutoTour()">退出导览</button>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗区域 ================= -->
+  <div id="evidenceModal" class="modal-mask">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="evModalTitle">新增 / 补充证据记录</h3>
+        <button class="btn btn-sm" type="button" onclick="app.closeModal('evidenceModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="evEditId" />
+        <div class="form-field">
+          <label>证据内容（现象 / 实测数值 / 手册原文摘录 / 教学设定）</label>
+          <textarea id="evContent" class="form-textarea" rows="3" placeholder="例如：在教师监护下测得启动瞬间12V蓄电池电压跌落至8.9V"></textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-field">
+            <label>来源类型</label>
+            <select id="evSourceType" class="form-select">
+              <option value="检测记录">检测记录（实测）</option>
+              <option value="诊断记录">诊断记录（故障码/告警）</option>
+              <option value="手册摘录">手册摘录（须注明出处）</option>
+              <option value="教学设定">教学设定（课堂对比条件）</option>
+              <option value="现象记录">现象记录</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>关联手册编号</label>
+            <select id="evManualRef" class="form-select">
+              <option value="">无 / 仅实测现象</option>
+              <option value="S01">S01 · 秦PLUS EV 上电与低压供电</option>
+              <option value="S02">S02 · 秦PLUS EV 低压电源与异常恢复</option>
+              <option value="S03">S03 · 秦PLUS EV 启动前置条件</option>
+              <option value="S04">S04 · 秦PLUS EV 仪表告警与故障码</option>
+              <option value="S05">S05 · 高压安全作业红线</option>
+              <option value="S06">S06 · [不适用] 2021款汉EV四驱版</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>能够支持什么（适用范围）</label>
+          <input id="evCanSupport" class="form-input" placeholder="例如：支持故障与低压供电链路相关" />
+        </div>
+        <div class="form-field">
+          <label>不能据此确认什么（结论边界）</label>
+          <input id="evCannotConfirm" class="form-input" placeholder="例如：不能单独证明12V蓄电池本体失效" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" type="button" onclick="app.closeModal('evidenceModal')">取消</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="app.saveEvidenceFromModal()">保存并同步报告</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hypModal" class="modal-mask">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>新增候选假设</h3>
+        <button class="btn btn-sm" type="button" onclick="app.closeModal('hypModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>候选假设名称</label>
+          <input id="hypTitleInput" class="form-input" placeholder="例如：制动踏板开关信号异常导致无法满足上电条件" />
+        </div>
+        <div class="form-field">
+          <label>区分依据与初步理由</label>
+          <textarea id="hypReasonInput" class="form-textarea" rows="3" placeholder="说明为何列出该候选假设，以及准备用哪项检查区分它..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" type="button" onclick="app.closeModal('hypModal')">取消</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="app.saveNewHypothesis()">添加假设</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="revModal" class="modal-mask">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>记录判断修正（保留原记录并写明依据）</h3>
+        <button class="btn btn-sm" type="button" onclick="app.closeModal('revModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--teal);background:var(--teal-soft);border:1px solid var(--teal-border);padding:8px 10px;border-radius:7px;">
+          系统将保留历史判断记录不作覆盖，请填写修正后的新判断及对应证据或手册出处。
+        </div>
+        <div class="form-field">
+          <label>修正后的当前判断</label>
+          <textarea id="revJudgmentInput" class="form-textarea" rows="2" placeholder="例如：保留低压供电假设，补充启动过程动态电压与完整告警后再核验"></textarea>
+        </div>
+        <div class="form-field">
+          <label>修改理由与依据（必填）</label>
+          <textarea id="revReasonInput" class="form-textarea" rows="3" placeholder="例如：查阅《秦 PLUS EV 维修手册》S01 后，确认仪表点亮不能证明启动加载过程供电正常"></textarea>
+        </div>
+        <div class="form-field">
+          <label>关联证据 / 手册编号</label>
+          <input id="revRefInput" class="form-input" placeholder="例如：E01, E03, S01, S02" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" type="button" onclick="app.closeModal('revModal')">取消</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="app.saveNewRevision()">写入留痕记录</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="manualModal" class="modal-mask">
+    <div class="modal-box" style="width:720px;">
+      <div class="modal-head">
+        <h3>维修手册与安全规范资料库（含车型适用性对照）</h3>
+        <button class="btn btn-sm" type="button" onclick="app.closeModal('manualModal')">×</button>
+      </div>
+      <div class="modal-body" id="manualLibraryBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-primary btn-sm" type="button" onclick="app.closeModal('manualModal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="llmModal" class="modal-mask">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>大模型接口设置（本地离线模式默认已启用）</h3>
+        <button class="btn btn-sm" type="button" onclick="app.closeModal('llmModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.3px;color:var(--text-sub);background:#F8FAFC;border:1px solid var(--border);padding:10px 12px;border-radius:8px;line-height:1.55;">
+          本工作台默认使用内置的本地手册检索与分层追问模式，无网络亦可完整演示。如需接入在线大模型（支持 DeepSeek、通义千问或 OpenAI 兼容接口），可勾选下方选项并填写配置（仅保存在本机浏览器）。
+        </div>
+        <label class="check-item">
+          <input type="checkbox" id="llmEnabled" />
+          <span>启用在线大模型接口（携带检索到的秦 PLUS EV 手册片段进行追问）</span>
+        </label>
+        <div class="form-field">
+          <label>接口地址（Base URL）</label>
+          <input id="llmBaseUrl" class="form-input" placeholder="https://api.deepseek.com/v1" />
+        </div>
+        <div class="form-field">
+          <label>模型名称（Model）</label>
+          <input id="llmModel" class="form-input" placeholder="deepseek-chat / qwen-plus / gpt-4o-mini" />
+        </div>
+        <div class="form-field">
+          <label>API Key</label>
+          <input id="llmApiKey" class="form-input" type="password" placeholder="sk-..." />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" type="button" onclick="app.closeModal('llmModal')">取消</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="app.saveLlmSettings()">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/rag-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
